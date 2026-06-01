@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>フルート教室 生徒管理</title>
+
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #243043;
+      --muted: #697386;
+      --line: #dce3ed;
+      --primary: #2f7d9f;
+      --primary-dark: #23647f;
+      --danger: #b54a4a;
+      --soft: #eef6fa;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      border-left: 4px solid var(--primary);
+      padding-left: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button.secondary {
+      background: #e7edf3;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #d8e1ea;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #963d3d;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: calc(100vh - 140px);
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .student-card {
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .student-card.active {
+      border-color: var(--primary);
+      background: var(--soft);
+    }
+
+    .student-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .student-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: #fafbfd;
+      border: 1px dashed var(--line);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .tab {
+      background: #e7edf3;
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .record {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      margin: 8px 0;
+      background: #fff;
+    }
+
+    .record-title {
+      font-weight: 700;
+    }
+
+    .record-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+
+      .student-list {
+        max-height: 260px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>フルート教室 生徒管理</h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>生徒一覧</h2>
+
+      <div class="actions">
+        <button id="newStudentButton">新規生徒</button>
+      </div>
+
+      <p class="small">データはこのブラウザ内に保存されます。</p>
+
+      <div id="studentList" class="student-list"></div>
+    </section>
+
+    <section>
+      <div class="tabs">
+        <button class="tab active" data-tab="basic">基本情報</button>
+        <button class="tab" data-tab="lessons">レッスン履歴</button>
+        <button class="tab" data-tab="songs">演奏曲</button>
+        <button class="tab" data-tab="recital">発表会履歴</button>
+        <button class="tab" data-tab="competition">コンクール履歴</button>
+      </div>
+
+      <div id="noStudentMessage" class="empty">
+        左の一覧から生徒を選ぶか、「新規生徒」を押してください。
+      </div>
+
+      <div id="basic" class="tab-panel active">
+        <h2>生徒基本情報</h2>
+
+        <div class="row">
+          <div>
+            <label for="name">氏名</label>
+            <input id="name" type="text" />
+          </div>
+          <div>
+            <label for="schoolOrJob">学校名または職業</label>
+            <input id="schoolOrJob" type="text" />
+          </div>
+        </div>
+
+        <label for="instrumentModel">使用楽器モデル</label>
+        <input id="instrumentModel" type="text" placeholder="例：YAMAHA YFL-xxx、Muramatsu EXなど" />
+
+        <div class="row">
+          <div>
+            <label for="guardian">保護者名</label>
+            <input id="guardian" type="text" />
+          </div>
+          <div>
+            <label for="phone">電話番号</label>
+            <input id="phone" type="tel" />
+          </div>
+        </div>
+
+        <label for="email">メールアドレス</label>
+        <input id="email" type="email" />
+
+        <label for="joinDate">入会日</label>
+        <input id="joinDate" type="date" />
+
+        <label for="note">備考</label>
+        <textarea id="note"></textarea>
+
+        <div class="actions">
+          <button id="saveStudentButton">保存</button>
+          <button id="deleteStudentButton" class="danger">削除</button>
+        </div>
+      </div>
+
+      <div id="lessons" class="tab-panel">
+        <h2>レッスン管理</h2>
+
+        <label for="lessonDateTime">レッスン日時</label>
+        <input id="lessonDateTime" type="datetime-local" />
+
+        <label for="lessonContent">レッスン内容</label>
+        <textarea id="lessonContent"></textarea>
+
+        <label for="homework">宿題</label>
+        <textarea id="homework"></textarea>
+
+        <label for="teacherMemo">講師メモ</label>
+        <textarea id="teacherMemo"></textarea>
+
+        <div class="actions">
+          <button id="addLessonButton">レッスンを追加</button>
+        </div>
+
+        <h3>履歴</h3>
+        <div id="lessonHistory"></div>
+      </div>
+
+      <div id="songs" class="tab-panel">
+        <h2>演奏曲管理</h2>
+
+        <label for="songType">分類</label>
+        <select id="songType">
+          <option value="current">現在練習中の曲</option>
+          <option value="past">過去に演奏した曲</option>
+          <option value="recital">発表会で演奏した曲</option>
+          <option value="competition">コンクールで演奏した曲</option>
+        </select>
+
+        <label for="songTitle">曲名</label>
+        <input id="songTitle" type="text" />
+
+        <label for="songDate">演奏日</label>
+        <input id="songDate" type="date" />
+
+        <div class="actions">
+          <button id="addSongButton">曲を追加</button>
+        </div>
+
+        <h3>登録済みの曲</h3>
+        <div id="songHistory"></div>
+      </div>
+
+      <div id="recital" class="tab-panel">
+        <h2>発表会演奏履歴</h2>
+        <div id="recitalHistory"></div>
+      </div>
+
+      <div id="competition" class="tab-panel">
+        <h2>コンクール履歴</h2>
+        <div id="competitionHistory"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "fluteClassStudentsV2";
+
+    let students = loadStudents();
+    let selectedStudentId = students[0]?.id || null;
+
+    const studentList = document.getElementById("studentList");
+    const noStudentMessage = document.getElementById("noStudentMessage");
+
+    const fields = {
+      name: document.getElementById("name"),
+      schoolOrJob: document.getElementById("schoolOrJob"),
+      instrumentModel: document.getElementById("instrumentModel"),
+      guardian: document.getElementById("guardian"),
+      phone: document.getElementById("phone"),
+      email: document.getElementById("email"),
+      joinDate: document.getElementById("joinDate"),
+      note: document.getElementById("note")
+    };
+
+    const lessonDateTime = document.getElementById("lessonDateTime");
+    const lessonContent = document.getElementById("lessonContent");
+    const homework = document.getElementById("homework");
+    const teacherMemo = document.getElementById("teacherMemo");
+    const lessonHistory = document.getElementById("lessonHistory");
+
+    const songType = document.getElementById("songType");
+    const songTitle = document.getElementById("songTitle");
+    const songDate = document.getElementById("songDate");
+    const songHistory = document.getElementById("songHistory");
+
+    const recitalHistory = document.getElementById("recitalHistory");
+    const competitionHistory = document.getElementById("competitionHistory");
+
+    renderAll();
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+
+        renderAll();
+      });
+    });
+
+    document.getElementById("newStudentButton").addEventListener("click", () => {
+      const student = createEmptyStudent();
+      students.unshift(student);
+      selectedStudentId = student.id;
+      saveStudents();
+      renderAll();
+      fields.name.focus();
+    });
+
+    document.getElementById("saveStudentButton").addEventListener("click", () => {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      student.name = fields.name.value.trim();
+      student.schoolOrJob = fields.schoolOrJob.value.trim();
+      student.instrumentModel = fields.instrumentModel.value.trim();
+      student.guardian = fields.guardian.value.trim();
+      student.phone = fields.phone.value.trim();
+      student.email = fields.email.value.trim();
+      student.joinDate = fields.joinDate.value;
+      student.note = fields.note.value.trim();
+
+      saveStudents();
+      renderAll();
+      alert("保存しました。");
+    });
+
+    document.getElementById("deleteStudentButton").addEventListener("click", () => {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      const ok = confirm(`${student.name || "この生徒"}を削除しますか？`);
+      if (!ok) return;
+
+      students = students.filter(s => s.id !== student.id);
+      selectedStudentId = students[0]?.id || null;
+      saveStudents();
+      renderAll();
+    });
+
+    document.getElementById("addLessonButton").addEventListener("click", () => {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      if (!lessonDateTime.value && !lessonContent.value.trim()) {
+        alert("レッスン日時またはレッスン内容を入力してください。");
+        return;
+      }
+
+      student.lessons.unshift({
+        id: createId(),
+        dateTime: lessonDateTime.value,
+        content: lessonContent.value.trim(),
+        homework: homework.value.trim(),
+        memo: teacherMemo.value.trim()
+      });
+
+      lessonDateTime.value = "";
+      lessonContent.value = "";
+      homework.value = "";
+      teacherMemo.value = "";
+
+      saveStudents();
+      renderAll();
+    });
+
+    document.getElementById("addSongButton").addEventListener("click", () => {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      if (!songTitle.value.trim()) {
+        alert("曲名を入力してください。");
+        return;
+      }
+
+      student.songs.unshift({
+        id: createId(),
+        type: songType.value,
+        title: songTitle.value.trim(),
+        date: songDate.value
+      });
+
+      songTitle.value = "";
+      songDate.value = "";
+
+      saveStudents();
+      renderAll();
+    });
+
+    function renderAll() {
+      renderStudentList();
+      renderStudentForm();
+      renderLessonHistory();
+      renderSongHistory();
+      renderRecitalHistory();
+      renderCompetitionHistory();
+      updateEmptyState();
+    }
+
+    function renderStudentList() {
+      studentList.innerHTML = "";
+
+      if (students.length === 0) {
+        studentList.innerHTML = `<div class="empty">生徒がまだ登録されていません。</div>`;
+        return;
+      }
+
+      students.forEach(student => {
+        const card = document.createElement("button");
+        card.className = "student-card";
+
+        if (student.id === selectedStudentId) {
+          card.classList.add("active");
+        }
+
+        card.innerHTML = `
+          <div class="student-name">${escapeHtml(student.name || "氏名未入力")}</div>
+          <div class="student-sub">${escapeHtml(student.schoolOrJob || "学校名・職業未入力")}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          selectedStudentId = student.id;
+          renderAll();
+        });
+
+        studentList.appendChild(card);
+      });
+    }
+
+    function renderStudentForm() {
+      const student = getSelectedStudent();
+
+      Object.values(fields).forEach(input => {
+        input.disabled = !student;
+      });
+
+      document.getElementById("saveStudentButton").disabled = !student;
+      document.getElementById("deleteStudentButton").disabled = !student;
+
+      if (!student) {
+        Object.values(fields).forEach(input => input.value = "");
+        return;
+      }
+
+      fields.name.value = student.name || "";
+      fields.schoolOrJob.value = student.schoolOrJob || "";
+      fields.instrumentModel.value = student.instrumentModel || "";
+      fields.guardian.value = student.guardian || "";
+      fields.phone.value = student.phone || "";
+      fields.email.value = student.email || "";
+      fields.joinDate.value = student.joinDate || "";
+      fields.note.value = student.note || "";
+    }
+
+    function renderLessonHistory() {
+      const student = getSelectedStudent();
+      lessonHistory.innerHTML = "";
+
+      if (!student) {
+        lessonHistory.innerHTML = `<div class="empty">生徒を選択してください。</div>`;
+        return;
+      }
+
+      if (student.lessons.length === 0) {
+        lessonHistory.innerHTML = `<div class="empty">レッスン履歴はまだありません。</div>`;
+        return;
+      }
+
+      student.lessons.forEach(lesson => {
+        const div = document.createElement("div");
+        div.className = "record";
+
+        div.innerHTML = `
+          <div class="record-title">${escapeHtml(formatDateTime(lesson.dateTime) || "日時未入力")}</div>
+          <div class="record-meta">レッスン</div>
+          <div><strong>内容：</strong>${escapeHtml(lesson.content || "未入力")}</div>
+          <div><strong>宿題：</strong>${escapeHtml(lesson.homework || "未入力")}</div>
+          <div><strong>講師メモ：</strong>${escapeHtml(lesson.memo || "未入力")}</div>
+          <div class="actions">
+            <button class="danger" data-delete-lesson="${lesson.id}">削除</button>
+          </div>
+        `;
+
+        lessonHistory.appendChild(div);
+      });
+
+      lessonHistory.querySelectorAll("[data-delete-lesson]").forEach(button => {
+        button.addEventListener("click", () => {
+          deleteLesson(button.dataset.deleteLesson);
+        });
+      });
+    }
+
+    function renderSongHistory() {
+      const student = getSelectedStudent();
+      songHistory.innerHTML = "";
+
+      if (!student) {
+        songHistory.innerHTML = `<div class="empty">生徒を選択してください。</div>`;
+        return;
+      }
+
+      if (student.songs.length === 0) {
+        songHistory.innerHTML = `<div class="empty">曲の登録はまだありません。</div>`;
+        return;
+      }
+
+      student.songs.forEach(song => {
+        const div = document.createElement("div");
+        div.className = "record";
+
+        div.innerHTML = `
+          <div class="record-title">${escapeHtml(song.title)}</div>
+          <div class="record-meta">${escapeHtml(songTypeLabel(song.type))} / ${escapeHtml(formatDate(song.date) || "演奏日未入力")}</div>
+          <div class="actions">
+            <button class="danger" data-delete-song="${song.id}">削除</button>
+          </div>
+        `;
+
+        songHistory.appendChild(div);
+      });
+
+      songHistory.querySelectorAll("[data-delete-song]").forEach(button => {
+        button.addEventListener("click", () => {
+          deleteSong(button.dataset.deleteSong);
+        });
+      });
+    }
+
+    function renderRecitalHistory() {
+      renderFilteredSongHistory(recitalHistory, "recital", "発表会の演奏履歴はまだありません。");
+    }
+
+    function renderCompetitionHistory() {
+      renderFilteredSongHistory(competitionHistory, "competition", "コンクール履歴はまだありません。");
+    }
+
+    function renderFilteredSongHistory(container, type, emptyMessage) {
+      container.innerHTML = "";
+
+      const results = [];
+
+      students.forEach(student => {
+        student.songs.forEach(song => {
+          if (song.type === type) {
+            results.push({ student, song });
+          }
+        });
+      });
+
+      results.sort((a, b) => {
+        return (b.song.date || "").localeCompare(a.song.date || "");
+      });
+
+      if (results.length === 0) {
+        container.innerHTML = `<div class="empty">${emptyMessage}</div>`;
+        return;
+      }
+
+      results.forEach(({ student, song }) => {
+        const div = document.createElement("div");
+        div.className = "record";
+
+        div.innerHTML = `
+          <div class="record-title">${escapeHtml(song.title)}</div>
+          <div class="record-meta">
+            ${escapeHtml(formatDate(song.date) || "演奏日未入力")} / 
+            ${escapeHtml(student.name || "氏名未入力")}
+          </div>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    function updateEmptyState() {
+      const hasStudent = Boolean(getSelectedStudent());
+      noStudentMessage.style.display = hasStudent ? "none" : "block";
+    }
+
+    function deleteLesson(lessonId) {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      const ok = confirm("このレッスン履歴を削除しますか？");
+      if (!ok) return;
+
+      student.lessons = student.lessons.filter(lesson => lesson.id !== lessonId);
+      saveStudents();
+      renderAll();
+    }
+
+    function deleteSong(songId) {
+      const student = getSelectedStudent();
+      if (!student) return;
+
+      const ok = confirm("この曲を削除しますか？");
+      if (!ok) return;
+
+      student.songs = student.songs.filter(song => song.id !== songId);
+      saveStudents();
+      renderAll();
+    }
+
+    function getSelectedStudent() {
+      return students.find(student => student.id === selectedStudentId) || null;
+    }
+
+    function createEmptyStudent() {
+      return {
+        id: createId(),
+        name: "",
+        schoolOrJob: "",
+        instrumentModel: "",
+        guardian: "",
+        phone: "",
+        email: "",
+        joinDate: "",
+        note: "",
+        lessons: [],
+        songs: []
+      };
+    }
+
+    function loadStudents() {
+      try {
+        const newData = localStorage.getItem(STORAGE_KEY);
+        if (newData) {
+          return JSON.parse(newData);
+        }
+
+        const oldData = localStorage.getItem("fluteClassStudentsV1");
+        if (oldData) {
+          return JSON.parse(oldData).map(student => ({
+            ...student,
+            instrumentModel: student.instrumentModel || "",
+            leaveDate: undefined
+          }));
+        }
+
+        return [];
+      } catch (error) {
+        alert("保存データの読み込みに失敗しました。");
+        return [];
+      }
+    }
+
+    function saveStudents() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    }
+
+    function createId() {
+      return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function songTypeLabel(type) {
+      if (type === "current") return "現在練習中の曲";
+      if (type === "past") return "過去に演奏した曲";
+      if (type === "recital") return "発表会で演奏した曲";
+      if (type === "competition") return "コンクールで演奏した曲";
+      return "未分類";
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      return value.replaceAll("-", "/");
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "";
+      return value.replace("T", " ").replaceAll("-", "/");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
